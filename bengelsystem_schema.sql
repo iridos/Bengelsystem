@@ -66,7 +66,7 @@ DROP TABLE IF EXISTS `Helfer`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `Helfer` (
-  `HelferID` int(11) unsigned NOT NULL,
+  `HelferID` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `Name` varchar(50) CHARACTER SET latin1 COLLATE latin1_german1_ci NOT NULL,
   `Status` int(11) NOT NULL,
   `Email` varchar(50) CHARACTER SET latin1 COLLATE latin1_german1_ci NOT NULL,
@@ -80,7 +80,7 @@ CREATE TABLE `Helfer` (
   UNIQUE KEY `unique_index_email` (`Email`),
   KEY `fk_helferlevel` (`HelferLevel`),
   CONSTRAINT `fk_helferlevel` FOREIGN KEY (`HelferLevel`) REFERENCES `HelferLevel` (`HelferLevel`)
-) ENGINE=InnoDB DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
