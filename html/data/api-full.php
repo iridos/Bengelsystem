@@ -2,7 +2,11 @@
 
 require_once "../konfiguration.php";
 $options = [];
+SESSION_START();
 $db = new PDO($dsn, MYSQL_BENUTZER, MYSQL_KENNWORT, $options);
+if (!isset($_SESSION["HelferID"])) {
+    exit ;
+}
 
 function read($db, $requestParams)
 {

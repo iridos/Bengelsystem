@@ -6,6 +6,12 @@ $db_link = ConnectDB();
 require '_login.php';
 require_once '_functions.php';
 
+if ($AdminStatus != 1) {
+    //Seite nur fuer Admins. Weiter zu index.php und exit, wenn kein Admin
+    echo '<!doctype html><head><meta http-equiv="Refresh" content="0; URL=index.php" /></head></html>';
+    exit;
+}
+
 AlleSchichtenCheckPOST($db_link, $HelferID, $AdminStatus, $AdminID);
 
 $pagename = "Admin Alle Schichten / Schichten hinzufügen";
