@@ -1,0 +1,48 @@
+kalender-neu tests
+==================
+
+Tests for the calendar rewrite (html/kalender-neu.php + html/js/kalender-neu.js).
+
+Run all of them:
+
+    tests/run-kalender-neu-tests.sh
+
+Prerequisites: the dev server must be running (php -S 127.0.0.1:8080 -t html
+from the repo root) and the database should hold the sample data
+(bengelsystem_sampledata.sql, see AGENTS.md).
+
+What the runner does
+--------------------
+1. php -l on the page, node --check on the JS file.
+2. Fetches the rendered page and data/api-full.php using a throwaway
+   session (a fabricated session file for a test helper, HelferID 72).
+   Local dev trick only - it requires write access to the session save
+   path and proves nothing about remote security.
+3. Builds a bundle: the rendered KLN config bootstrap (real values from
+   bengelsystem_konfiguration.php) + html/js/kalender-neu.js, so the
+   harnesses exercise exactly what ships.
+4. Runs the three harnesses below. Temp files and the session are removed
+   afterwards.
+
+The harnesses
+-------------
+kalender-neu-minuten-test.js
+    Midnight regression. Extracts startTag/minuten/minutenSeit from the
+    source and checks that midnight of the following day counts as minute
+    1440 (not 0) - the old "dashed box" bug - plus a few ordinary times
+    and the block/chip classification at the day boundary.
+
+kalender-neu-smoke.js
+    Runs the whole calendar in node against a jQuery stub that throws on
+    any DOM method called on a jQuery object. Clicks through all views,
+    pages, filters, the strip toggle and the popup, and asserts the
+    block-height invariant (no block extends past the time grid).
+
+kalender-neu-anchor-test.js
+    View-button anchor behavior: "2-Tage" must stay at the current
+    position after paging (no jump back to the con start), "Con" must
+    jump to the con start. Expected dates are derived from the rendered
+    confStart/confTage, so the test survives the yearly rollover.
+
+The harnesses are plain node scripts (no framework); each throws with a
+descriptive error on the first failed expectation.
