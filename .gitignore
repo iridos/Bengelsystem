@@ -2,3 +2,6 @@ bengelsystem_konfiguration.php
 log/
 bootstrap-credentials.txt
 WORKFLOW.md
+html/*.tar.gz
+html/scheduler
+html/scheduler-*/
