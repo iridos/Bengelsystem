@@ -22,5 +22,4 @@ FLUSH PRIVILEGES;
 SQL
 
 sed -i "s|define('MYSQL_KENNWORT',.*|define('MYSQL_KENNWORT', '$DB_PASS');|" bengelsystem_konfiguration.php
-if [ -n "${SUDO_USER:-}" ]; then chown "$SUDO_USER:" bengelsystem_konfiguration.php; fi
 echo "database '$DB_NAME' and user '$DB_USER' created; password written to bengelsystem_konfiguration.php"
