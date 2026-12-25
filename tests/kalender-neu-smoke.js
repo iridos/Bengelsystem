@@ -23,6 +23,14 @@ API_DATA.push({
 
 const handlers = {};
 const cssAufrufe = [];
+const anzahlTexte = [];
+
+// Bereich eines API-Events: [Wo] am Titelende, nach Abtrennen von (Ist/Soll)
+function bereichVon(text) {
+  const t = String(text || '').replace(/\(\d+\s*\/\s*\d+\)\s*$/, '');
+  const m = t.match(/\[([^\]]*)\]\s*$/);
+  return m ? m[1].trim() : '';
+}
 
 // Whitelist der jQuery-Methoden, die der Kalender auf Stub-Objekten aufruft.
 // Alles andere wirft - genau so findet der Smoke-Test Fehler wie
@@ -61,6 +69,12 @@ function makeEl(sel) {
           if (obj && typeof obj === 'object' && obj.top !== undefined && obj.height !== undefined) {
             cssAufrufe.push(obj);
           }
+          return proxy;
+        };
+      }
+      if (prop === 'text') {
+        return (arg) => {
+          if (target._sel === '#kln-anzahl') anzahlTexte.push(String(arg));
           return proxy;
         };
       }
@@ -130,6 +144,41 @@ setTimeout(() => {
     if (parseFloat(c.top) + parseFloat(c.height) > 816.5) {
       throw new Error('Block laeuft uebers Raster: top=' + c.top + ' height=' + c.height);
     }
+  }
+  // Filter-Verhalten: zurueck zur Con-Ansicht (gefuelltes Fenster), dann
+  // Bereichs- und Luecken-Filter bedienen und den Zaehler pruefen
+  viewBtn.click.call({ getAttribute: () => 'con' });
+  const letzterAnzahl = () => anzahlTexte[anzahlTexte.length - 1];
+  const basisM = /^(\d+) Schichten$/.exec(letzterAnzahl());
+  if (!basisM) throw new Error('Basis-Zaehler unerwartet: "' + letzterAnzahl() + '"');
+  const gesamt = parseInt(basisM[1], 10);
+  handlers['#kln-bereichsfilter'].change.call({ value: '__kein-treffer__' });
+  if (letzterAnzahl() !== '0 Schichten') {
+    throw new Error('Bereichsfilter ohne Treffer liefert nicht 0: ' + letzterAnzahl());
+  }
+  handlers['#kln-bereichsfilter'].change.call({ value: '' });
+  if (letzterAnzahl() !== basisM[0]) throw new Error('Bereichs-Reset fehlgeschlagen: ' + letzterAnzahl());
+  if (gesamt > 0) {
+    handlers['#kln-luecken'].change.call({ checked: true });
+    const luecke = parseInt(letzterAnzahl(), 10);
+    if (!(luecke < gesamt)) throw new Error('Luecken-Filter reduziert nicht: ' + letzterAnzahl());
+    handlers['#kln-luecken'].change.call({ checked: false });
+    if (letzterAnzahl() !== basisM[0]) throw new Error('Luecken-Reset fehlgeschlagen: ' + letzterAnzahl());
+  }
+  const zaehler = {};
+  for (const r of API_DATA) {
+    const w = bereichVon(r.text);
+    if (w) zaehler[w] = (zaehler[w] || 0) + 1;
+  }
+  const haeufigster = Object.keys(zaehler).sort((a, b) => zaehler[b] - zaehler[a])[0];
+  if (haeufigster && gesamt > 0) {
+    handlers['#kln-bereichsfilter'].change.call({ value: haeufigster });
+    const rest = parseInt(letzterAnzahl(), 10);
+    if (!(rest < gesamt)) {
+      throw new Error('Bereichsfilter "' + haeufigster + '" reduziert nicht: ' + letzterAnzahl());
+    }
+    handlers['#kln-bereichsfilter'].change.call({ value: '' });
+    if (letzterAnzahl() !== basisM[0]) throw new Error('Bereichs-Reset (2) fehlgeschlagen: ' + letzterAnzahl());
   }
   console.log('Blockhoehen geprueft (' + cssAufrufe.length + ' Bloecke, keine ueberschreitet das Raster)');
   console.log('SMOKE OK -', API_DATA.length, 'Events, alle Ansichten, Filter und Popup ohne Fehler');

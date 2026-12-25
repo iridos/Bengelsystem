@@ -36,7 +36,10 @@ kalender-neu-smoke.js
     Runs the whole calendar in node against a jQuery stub that throws on
     any DOM method called on a jQuery object. Clicks through all views,
     pages, filters, the strip toggle and the popup, and asserts the
-    block-height invariant (no block extends past the time grid).
+    block-height invariant (no block extends past the time grid). Also
+    fires the Bereich dropdown and the "nur Luecken" checkbox and checks
+    the counter: 0 on a no-match value, strictly fewer shifts on real
+    values, correct count after resetting.
 
 kalender-neu-anchor-test.js
     View-button anchor behavior: "2-Tage" must stay at the current

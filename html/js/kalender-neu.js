@@ -18,6 +18,8 @@ $(function () {
     anchor: parseDatum(KLN.confStart),    // Con-Beginn
     monat: null,                          // erster des Monats (Monatsansicht)
     filter: '',
+    bereich: '',
+    nurLuecken: false,
     farbe: '',
     streifenOffen: true,
     events: [],
@@ -85,6 +87,10 @@ $(function () {
     var ist = null, soll = null;
     var m = titel.match(/\((\d+)\s*\/\s*(\d+)\)\s*$/);
     if (m) { ist = +m[1]; soll = +m[2]; titel = titel.slice(0, m.index).trim(); }
+    // Bereich fuer den Dropdown-Filter: das [Wo] am Titelende
+    var bereich = '';
+    var woM = titel.match(/\[([^\]]*)\]\s*$/);
+    if (woM) bereich = woM[1].trim();
     // Fallback neutralgrau statt "unbesetzt"-Rot: ein gefilterter oder
     // ungueltiger Farbwert soll keine falsche Besetzungsaussage treffen
     var farbe = gueltigeFarbe(r.color) || '#6b7280';
@@ -95,6 +101,7 @@ $(function () {
       end: end,
       endMitternacht: (end.getHours() === 0 && end.getMinutes() === 0 && end.getSeconds() === 0),
       titel: titel,
+      bereich: bereich,
       ist: ist,
       soll: soll,
       namen: (r.Name || '').split('\n').filter(function (x) { return x !== ''; }),
@@ -108,6 +115,14 @@ $(function () {
   }
 
   // ---- Filtern und Einfärben ----------------------------------------------
+  // Hartfilter: Bereichs- und Luecken-Auswahl reduzieren den Datensatz, bevor
+  // irgendetwas gerendert wird (der Textfilter dimmt nur, siehe sichtbarFilter)
+  function datenFilter(ev) {
+    if (state.bereich && ev.bereich !== state.bereich) return false;
+    if (state.nurLuecken && !(ev.ist !== null && ev.soll !== null && ev.ist < ev.soll)) return false;
+    return true;
+  }
+
   function sichtbarFilter(ev) {
     if (!state.filter) return true;
     var f = state.filter.toLowerCase();
@@ -136,7 +151,7 @@ $(function () {
     var liste = [];
     for (var i = 0; i < state.events.length; i++) {
       var ev = state.events[i];
-      if (ev.start < ende && effEnde(ev) > start) liste.push(ev);
+      if (ev.start < ende && effEnde(ev) > start && datenFilter(ev)) liste.push(ev);
     }
     return liste;
   }
@@ -411,7 +426,7 @@ $(function () {
     // Zaehlung ueber den ganzen Monat; Mehrtagesdienste zaehlen einmal,
     // nicht fuer jeden Tag, auf dem sie erscheinen
     var imMonat = state.events.filter(function (ev) {
-      return ev.start < monatsEnde && effEnde(ev) > erster;
+      return ev.start < monatsEnde && effEnde(ev) > erster && datenFilter(ev);
     });
     var anzahl = imMonat.length;
     var gefiltert = imMonat.filter(sichtbarFilter).length;
@@ -427,7 +442,7 @@ $(function () {
           // Alle Schichten, die den Tag beruehren - auch Uebernacht- und
           // Mehrtagesdienste, nicht nur die, die an dem Tag beginnen
           var tagesEvs = state.events.filter(function (ev) {
-            return ev.start < tagSchluss && effEnde(ev) > tagBeginn;
+            return ev.start < tagSchluss && effEnde(ev) > tagBeginn && datenFilter(ev);
           });
           // eigene Schichten des Tages zuerst (nach Startzeit),
           // laufende Mehrtagesdienste dahinter
@@ -655,6 +670,8 @@ $(function () {
 
   $('#kln-filter').on('input', function () { state.filter = this.value.trim(); render(); });
   $('#kln-farbe').on('input', function () { state.farbe = this.value.trim(); render(); });
+  $('#kln-bereichsfilter').on('change', function () { state.bereich = this.value; render(); });
+  $('#kln-luecken').on('change', function () { state.nurLuecken = this.checked; render(); });
 
   $(document).on('keydown', function (e) { if (e.key === 'Escape') schliessePopupUndFokussiere(); });
   $(document).on('click', function (e) {
@@ -663,10 +680,26 @@ $(function () {
   $('#kln-main').on('scroll', function () { schliessePopup(); verbergeTooltip(); });
   $(window).on('resize', function () { schliessePopup(); verbergeTooltip(); });
 
+  // ---- Bereichs-Dropdown fuellen -------------------------------------------
+  function fuelleBereiche() {
+    var werte = {};
+    for (var i = 0; i < state.events.length; i++) {
+      if (state.events[i].bereich) werte[state.events[i].bereich] = true;
+    }
+    var select = $('#kln-bereichsfilter').empty();
+    select.append($('<option value="">').text('Alle Bereiche'));
+    var schluessel = Object.keys(werte).sort();
+    for (var j = 0; j < schluessel.length; j++) {
+      select.append($('<option>').attr('value', schluessel[j]).text(schluessel[j]));
+    }
+    select.prop('value', state.bereich);
+  }
+
   // ---- Laden ---------------------------------------------------------------
   $.getJSON(KLN.api)
     .done(function (roh) {
       state.events = (roh || []).map(eventVerarbeiten).filter(function (x) { return x !== null; });
+      fuelleBereiche();
       state.geladen = true;
       render();
     })

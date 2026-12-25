@@ -56,6 +56,9 @@ button{font:inherit;cursor:pointer}
 .kln-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px;border-bottom:1px solid var(--kln-border);background:#fafbfc}
 .kln-bereich{font-weight:600;min-width:200px;text-align:center}
 .kln-input{border:1px solid #c9cfd6;border-radius:6px;padding:3px 8px;width:170px}
+#kln-bereichsfilter{width:auto}
+.kln-check{display:inline-flex;align-items:center;gap:4px;color:var(--kln-muted);font-size:12px;white-space:nowrap}
+.kln-check input{margin:0}
 .kln-legende{display:inline-flex;align-items:center;gap:4px;color:var(--kln-muted);font-size:12px}
 .kln-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:8px}
 .kln-anzahl{color:var(--kln-muted);font-size:12px;margin-left:auto}
@@ -157,6 +160,8 @@ button{font:inherit;cursor:pointer}
     <button type="button" class="kln-btn kln-viewbtn" data-view="woche">Woche</button>
     <button type="button" class="kln-btn kln-viewbtn" data-view="monat">Monat</button>
   </span>
+  <select id="kln-bereichsfilter" class="kln-input" aria-label="Bereich filtern"><option value="">Alle Bereiche</option></select>
+  <label class="kln-check"><input type="checkbox" id="kln-luecken"> nur L&uuml;cken</label>
   <input type="text" id="kln-filter" class="kln-input" placeholder="Filtern (Titel/Name)">
   <input type="text" id="kln-farbe" class="kln-input" placeholder="Einf&auml;rben">
   <span class="kln-legende">
